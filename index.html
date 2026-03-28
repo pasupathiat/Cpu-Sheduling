@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>CPU Scheduling Simulation</title>
+
+<style>
+body {
+  font-family:'Segoe UI';
+  background:linear-gradient(135deg,#1e3c72,#2a5298);
+  color:white; margin:0;
+}
+
+/* NAVBAR */
+.navbar {
+  display:flex; justify-content:space-between;
+  padding:15px 30px;
+  background:rgba(0,0,0,0.3);
+}
+.navbar a { color:white; text-decoration:none; margin:0 10px; }
+
+/* HEADER */
+header { text-align:center; padding:40px; }
+
+/* CARDS */
+.container {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px; padding:40px;
+}
+.card {
+  background:rgba(255,255,255,0.1);
+  padding:30px; border-radius:12px;
+  text-align:center; cursor:pointer;
+  transition:0.3s;
+}
+.card:hover { transform:translateY(-10px); }
+
+/* animation */
+.card { animation:fadeIn 0.6s; }
+@keyframes fadeIn {
+  from{opacity:0; transform:translateY(20px);}
+  to{opacity:1;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+<h2>CPU Scheduler</h2>
+<div>
+<a href="index.html">Home</a>
+</div>
+</div>
+
+<header>
+<h1>CPU Scheduling Simulation</h1>
+<p>Select an algorithm</p>
+</header>
+
+<div class="container">
+
+<div class="card" onclick="go('fcfs.html')">
+<h2>FCFS</h2>
+<p>First Come First Serve</p>
+</div>
+
+<div class="card" onclick="go('sjf.html')">
+<h2>SJF</h2>
+<p>Shortest Job First</p>
+</div>
+
+<div class="card" onclick="go('priority.html')">
+<h2>Priority</h2>
+<p>Priority Scheduling</p>
+</div>
+
+<div class="card" onclick="go('rr.html')">
+<h2>Round Robin</h2>
+<p>Time Sharing</p>
+</div>
+
+</div>
+
+<script>
+function go(p){ window.location.href=p; }
+</script>
+
+</body>
+</html>

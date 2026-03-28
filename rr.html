@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Round Robin</title>
+
+<style>
+body{font-family:'Segoe UI';background:linear-gradient(135deg,#1e3c72,#2a5298);color:white;}
+.navbar{display:flex;justify-content:space-between;padding:15px;background:rgba(0,0,0,0.3);}
+.container{max-width:1000px;margin:auto;}
+.card{background:rgba(255,255,255,0.1);padding:20px;margin:20px 0;border-radius:10px;}
+input,button{padding:8px;margin:5px;}
+button{background:#00c6ff;border:none;}
+table{width:100%;border-collapse:collapse;}
+th,td{border:1px solid white;padding:8px;text-align:center;}
+.gantt{display:flex;flex-wrap:wrap;margin-top:20px;}
+.block{padding:15px;color:black;border-radius:5px;margin:2px;}
+.block:nth-child(1){background:#ff7675;}
+.block:nth-child(2){background:#74b9ff;}
+.block:nth-child(3){background:#55efc4;}
+.block:nth-child(4){background:#ffeaa7;}
+.time{display:flex;flex-wrap:wrap;}
+.home-btn{display:inline-block;margin-top:10px;padding:10px;background:#00c6ff;color:black;text-decoration:none;}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+<h2>CPU Scheduler</h2>
+<a href="index.html">Home</a>
+</div>
+
+<div class="container">
+
+<div class="card">
+<h2>📘 Theory</h2>
+<p>Each process gets fixed time slice (Time Quantum).</p>
+</div>
+
+<div class="card">
+<input id="n" placeholder="Processes">
+<input id="tq" placeholder="Time Quantum">
+<button onclick="create()">Create</button>
+<div id="inputs"></div>
+<button onclick="calc()">Calculate</button>
+</div>
+
+<div class="card">
+<table id="res"><tr><th>P</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr></table>
+<p id="avg"></p>
+</div>
+
+<div class="card">
+<div class="gantt" id="g"></div>
+<div class="time" id="t"></div>
+</div>
+
+<a href="index.html" class="home-btn">⬅ Back Home</a>
+
+</div>
+
+<script>
+function create(){
+let n=document.getElementById("n").value;
+let div=document.getElementById("inputs");
+div.innerHTML="";
+for(let i=0;i<n;i++){
+div.innerHTML+=`P${i+1} AT<input id="a${i}"> BT<input id="b${i}"><br>`;
+}
+}
+
+function calc(){
+let n=+document.getElementById("n").value;
+let tq=+document.getElementById("tq").value;
+
+let p=[],rem=[],time=0,queue=[],visited=Array(n).fill(false),completed=0;
+
+for(let i=0;i<n;i++){
+let at=+document.getElementById("a"+i).value;
+let bt=+document.getElementById("b"+i).value;
+p.push({id:i+1,at,bt,ct:0});
+rem.push(bt);
+}
+
+g.innerHTML=""; t.innerHTML="";
+let times=[0];
+
+while(completed<n){
+
+for(let i=0;i<n;i++){
+if(p[i].at<=time && !visited[i]){
+queue.push(i); visited[i]=true;
+}
+}
+
+if(queue.length==0){ time++; continue; }
+
+let i=queue.shift();
+let exec=Math.min(tq,rem[i]);
+
+let d=document.createElement("div");
+d.className="block"; d.style.flex=exec; d.innerHTML="P"+p[i].id;
+g.appendChild(d);
+
+time+=exec;
+rem[i]-=exec;
+times.push(time);
+
+for(let j=0;j<n;j++){
+if(p[j].at<=time && !visited[j]){
+queue.push(j); visited[j]=true;
+}
+}
+
+if(rem[i]>0) queue.push(i);
+else { p[i].ct=time; completed++; }
+}
+
+let totalWT=0,totalTAT=0;
+res.innerHTML="<tr><th>P</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr>";
+
+for(let i=0;i<n;i++){
+let tat=p[i].ct-p[i].at;
+let wt=tat-p[i].bt;
+totalWT+=wt; totalTAT+=tat;
+
+res.innerHTML+=`<tr><td>P${p[i].id}</td><td>${p[i].at}</td><td>${p[i].bt}</td><td>${p[i].ct}</td><td>${tat}</td><td>${wt}</td></tr>`;
+}
+
+times.forEach(x=>{let s=document.createElement("span"); s.innerText=x; t.appendChild(s);});
+
+avg.innerHTML="Avg WT="+(totalWT/n).toFixed(2)+" | Avg TAT="+(totalTAT/n).toFixed(2);
+}
+</script>
+
+</body>
+</html>

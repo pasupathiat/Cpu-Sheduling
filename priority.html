@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Priority Scheduling</title>
+
+<style>
+body{
+  font-family:'Segoe UI';
+  background:linear-gradient(135deg,#1e3c72,#2a5298);
+  color:white;
+}
+
+.navbar{
+  display:flex;
+  justify-content:space-between;
+  padding:15px 30px;
+  background:rgba(0,0,0,0.3);
+}
+
+.navbar a{
+  color:white;
+  text-decoration:none;
+  margin-left:15px;
+}
+
+.container{
+  max-width:1000px;
+  margin:auto;
+}
+
+.card{
+  background:rgba(255,255,255,0.1);
+  padding:20px;
+  margin:20px 0;
+  border-radius:10px;
+}
+
+input,button{
+  padding:8px;
+  margin:5px;
+}
+
+button{
+  background:#00c6ff;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+th,td{
+  border:1px solid white;
+  padding:8px;
+  text-align:center;
+}
+
+.gantt{
+  display:flex;
+  margin-top:20px;
+}
+
+.block{
+  padding:20px;
+  color:black;
+  font-weight:bold;
+  border-radius:5px;
+  margin-right:2px;
+}
+
+.block:nth-child(1){background:#ff7675;}
+.block:nth-child(2){background:#74b9ff;}
+.block:nth-child(3){background:#55efc4;}
+.block:nth-child(4){background:#ffeaa7;}
+.block:nth-child(5){background:#a29bfe;}
+
+.time{
+  display:flex;
+  justify-content:space-between;
+}
+
+.home-btn{
+  display:inline-block;
+  margin-top:10px;
+  padding:10px;
+  background:#00c6ff;
+  color:black;
+  text-decoration:none;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="navbar">
+  <h2>CPU Scheduler</h2>
+  <div>
+    <a href="index.html">Home</a>
+  </div>
+</div>
+
+<div class="container">
+
+<div class="card">
+<h2>📘 Theory</h2>
+<p>Lower value = Higher priority</p>
+<p>TAT = CT - AT</p>
+<p>WT = TAT - BT</p>
+</div>
+
+<div class="card">
+<label>No. of Processes:</label>
+<input type="number" id="n">
+
+<button onclick="createInputs()">Create</button>
+
+<div id="inputs"></div>
+
+<button onclick="calculate()">Calculate</button>
+</div>
+
+<div class="card">
+<table id="result">
+<tr>
+<th>P</th><th>AT</th><th>BT</th><th>PR</th>
+<th>CT</th><th>TAT</th><th>WT</th>
+</tr>
+</table>
+
+<p id="avg"></p>
+</div>
+
+<div class="card">
+<div class="gantt" id="gantt"></div>
+<div class="time" id="time"></div>
+</div>
+
+<a href="index.html" class="home-btn">⬅ Back Home</a>
+
+</div>
+
+<script>
+
+// CREATE INPUTS
+function createInputs(){
+  let n = document.getElementById("n").value;
+  let div = document.getElementById("inputs");
+
+  div.innerHTML = "";
+
+  for(let i=0;i<n;i++){
+    div.innerHTML += `
+    <p>
+      P${i+1}
+      AT:<input type="number" id="at${i}">
+      BT:<input type="number" id="bt${i}">
+      PR:<input type="number" id="pr${i}">
+    </p>`;
+  }
+}
+
+
+// CALCULATE
+function calculate(){
+
+  let n = document.getElementById("n").value;
+
+  let processes = [];
+
+  for(let i=0;i<n;i++){
+    let at = parseInt(document.getElementById("at"+i).value);
+    let bt = parseInt(document.getElementById("bt"+i).value);
+    let pr = parseInt(document.getElementById("pr"+i).value);
+
+    processes.push({id:i+1, at, bt, pr, done:false});
+  }
+
+  let time = 0;
+  let completed = 0;
+
+  let totalWT = 0;
+  let totalTAT = 0;
+
+  let table = document.getElementById("result");
+  table.innerHTML = `
+  <tr>
+  <th>P</th><th>AT</th><th>BT</th><th>PR</th>
+  <th>CT</th><th>TAT</th><th>WT</th>
+  </tr>`;
+
+  let gantt = document.getElementById("gantt");
+  let timeDiv = document.getElementById("time");
+
+  gantt.innerHTML = "";
+  timeDiv.innerHTML = "";
+
+  let times = [0];
+
+  while(completed < n){
+
+    let idx = -1;
+    let best = Infinity;
+
+    for(let i=0;i<n;i++){
+      if(!processes[i].done && processes[i].at <= time){
+        if(processes[i].pr < best){
+          best = processes[i].pr;
+          idx = i;
+        }
+      }
+    }
+
+    if(idx === -1){
+      time++;
+      continue;
+    }
+
+    let p = processes[idx];
+
+    let ct = time + p.bt;
+    let tat = ct - p.at;
+    let wt = tat - p.bt;
+
+    totalWT += wt;
+    totalTAT += tat;
+
+    table.innerHTML += `
+    <tr>
+      <td>P${p.id}</td>
+      <td>${p.at}</td>
+      <td>${p.bt}</td>
+      <td>${p.pr}</td>
+      <td>${ct}</td>
+      <td>${tat}</td>
+      <td>${wt}</td>
+    </tr>`;
+
+    let block = document.createElement("div");
+    block.className = "block";
+    block.style.flex = p.bt;
+    block.innerHTML = "P" + p.id;
+    gantt.appendChild(block);
+
+    time = ct;
+    times.push(ct);
+
+    p.done = true;
+    completed++;
+  }
+
+  times.forEach(t=>{
+    let span = document.createElement("span");
+    span.innerText = t;
+    timeDiv.appendChild(span);
+  });
+
+  document.getElementById("avg").innerHTML =
+  "Average WT = " + (totalWT/n).toFixed(2) +
+  " | Average TAT = " + (totalTAT/n).toFixed(2);
+}
+
+</script>
+
+</body>
+</html>

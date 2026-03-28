@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>FCFS</title>
+
+<style>
+body {font-family:'Segoe UI'; background:linear-gradient(135deg,#1e3c72,#2a5298); color:white;}
+.navbar{display:flex;justify-content:space-between;padding:15px;background:rgba(0,0,0,0.3);}
+.navbar a{color:white;text-decoration:none;margin:0 10px;}
+
+.container{max-width:1000px;margin:auto;}
+.card{background:rgba(255,255,255,0.1);padding:20px;margin:20px 0;border-radius:10px;animation:fadeIn 0.6s;}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;}}
+
+input,button{padding:8px;margin:5px;}
+button{background:#00c6ff;border:none;border-radius:5px;}
+
+table{width:100%;border-collapse:collapse;}
+th,td{border:1px solid white;padding:8px;text-align:center;}
+
+.gantt{display:flex;margin-top:20px;}
+.block{padding:20px;color:black;border-radius:5px;margin-right:2px;font-weight:bold;}
+.block:nth-child(1){background:#ff7675;}
+.block:nth-child(2){background:#74b9ff;}
+.block:nth-child(3){background:#55efc4;}
+.block:nth-child(4){background:#ffeaa7;}
+.time{display:flex;justify-content:space-between;}
+
+.home-btn{display:inline-block;margin-top:10px;padding:10px;background:#00c6ff;color:black;text-decoration:none;}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+<h2>CPU Scheduler</h2>
+<div>
+<a href="index.html">Home</a>
+</div>
+</div>
+
+<div class="container">
+
+<div class="card">
+<h2>📘 Theory</h2>
+<p>FCFS executes processes in arrival order.</p>
+<p>CT = Previous CT + BT</p>
+<p>TAT = CT - AT</p>
+<p>WT = TAT - BT</p>
+</div>
+
+<div class="card">
+<input id="n" placeholder="Processes">
+<button onclick="create()">Create</button>
+<div id="inputs"></div>
+<button onclick="calc()">Calculate</button>
+</div>
+
+<div class="card">
+<table id="res"><tr><th>P</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr></table>
+<p id="avg"></p>
+</div>
+
+<div class="card">
+<div class="gantt" id="g"></div>
+<div class="time" id="t"></div>
+</div>
+
+<a href="index.html" class="home-btn">⬅ Back Home</a>
+
+</div>
+
+<script>
+function create(){
+let n=n1.value;
+inputs.innerHTML="";
+for(let i=0;i<n;i++){
+inputs.innerHTML+=`P${i+1} AT<input id=a${i}> BT<input id=b${i}><br>`;
+}
+}
+
+function calc(){
+let n=n1.value;
+let p=[];
+for(let i=0;i<n;i++){
+p.push({id:i+1,at:+a0.value,bt:+b0.value});
+}
+p.sort((a,b)=>a.at-b.at);
+
+let time=0,totalWT=0,totalTAT=0;
+res.innerHTML="<tr><th>P</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr>";
+g.innerHTML=""; t.innerHTML="";
+let times=[0];
+
+p.forEach(x=>{
+if(time<x.at) time=x.at;
+let ct=time+x.bt;
+let tat=ct-x.at;
+let wt=tat-x.bt;
+
+res.innerHTML+=`<tr><td>P${x.id}</td><td>${x.at}</td><td>${x.bt}</td><td>${ct}</td><td>${tat}</td><td>${wt}</td></tr>`;
+
+let d=document.createElement("div");
+d.className="block"; d.style.flex=x.bt; d.innerHTML="P"+x.id;
+g.appendChild(d);
+
+time=ct; times.push(ct);
+totalWT+=wt; totalTAT+=tat;
+});
+
+times.forEach(x=>{let s=document.createElement("span"); s.innerText=x; t.appendChild(s);});
+
+avg.innerHTML="Avg WT="+(totalWT/n)+" Avg TAT="+(totalTAT/n);
+}
+</script>
+
+</body>
+</html>
